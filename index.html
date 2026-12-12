@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Ward V3 — Outpatient Manual BP Assessment Suite</title>
+	<link rel="icon" type="image/png" href="./index.png" />
+		<style>
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: #0e1722;
+	color: #edf4f8;
+	font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: #0e1722;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: fixed;
+	inset: 0;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	padding: 24px;
+	background: radial-gradient(circle at 50% 35%, #16283b 0%, #0e1722 68%, #091018 100%);
+	transition: opacity 0.35s ease;
+	visibility: hidden;
+}
+
+#status.fade-out {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.boot-card {
+	width: min(520px, 92vw);
+	background: rgba(19, 32, 46, 0.94);
+	border: 1px solid #28445a;
+	border-top: 3px solid #19a8a8;
+	border-radius: 14px;
+	padding: 28px 30px 24px;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.boot-eyebrow {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: #28c4c4;
+	margin-bottom: 8px;
+}
+
+.boot-title {
+	margin: 0 0 6px;
+	font-size: 21px;
+	font-weight: 700;
+	color: #edf4f8;
+	line-height: 1.25;
+}
+
+.boot-subtitle {
+	margin: 0 0 20px;
+	font-size: 13px;
+	color: #99b2c5;
+	line-height: 1.45;
+}
+
+#status-progress-wrap {
+	display: none;
+}
+
+.progress-track {
+	width: 100%;
+	height: 10px;
+	border-radius: 999px;
+	background: #0b131d;
+	border: 1px solid #22364a;
+	overflow: hidden;
+}
+
+#status-progress-fill {
+	height: 100%;
+	width: 0%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #128282 0%, #19a8a8 55%, #28c4c4 100%);
+	transition: width 0.14s ease-out;
+}
+
+#status-progress-fill.indeterminate {
+	width: 38%;
+	animation: slide-indet 1.2s ease-in-out infinite;
+}
+
+@keyframes slide-indet {
+	0% { transform: translateX(-110%); }
+	100% { transform: translateX(280%); }
+}
+
+.progress-meta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 9px;
+	font-size: 12px;
+	color: #99b2c5;
+	font-variant-numeric: tabular-nums;
+}
+
+#status-notice {
+	display: none;
+	margin-top: 14px;
+	background: rgba(184, 50, 58, 0.18);
+	border: 1px solid #b8323a;
+	border-radius: 8px;
+	color: #f8d7da;
+	font-size: 13px;
+	line-height: 1.45;
+	padding: 12px 14px;
+	text-align: left;
+}
+
+.boot-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 20px;
+	padding-top: 14px;
+	border-top: 1px solid #22364a;
+	font-size: 12px;
+	color: #6e889c;
+}
+
+.boot-link {
+	color: #28c4c4;
+	text-decoration: none;
+	font-weight: 600;
+	padding: 4px 9px;
+	border-radius: 6px;
+	border: 1px solid rgba(40, 196, 196, 0.35);
+	background: rgba(25, 168, 168, 0.10);
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.boot-link:hover {
+	background: rgba(25, 168, 168, 0.22);
+	border-color: #28c4c4;
+}
+		</style>
+		<style>html,body,#canvas{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0e1726;}</style>
+	</head>
+	<body>
+		<canvas id="canvas" tabindex="0">
+			Your browser does not support WebGL2 canvas rendering.
+		</canvas>
+
+		<noscript>
+			JavaScript is required to run the Outpatient Manual BP Assessment Suite.
+		</noscript>
+
+		<div id="status">
+			<div class="boot-card">
+				<div class="boot-eyebrow">Ward V3 · Nigerian Teaching Hospital OSCE</div>
+				<h1 class="boot-title">Outpatient Manual BP Assessment Suite</h1>
+				<p class="boot-subtitle">Loading 2-Room WebGL2 Clinical Clinic, 5-Phase Korotkoff Audio Engine &amp; Clinical Journal&hellip;</p>
+
+				<div id="status-progress-wrap">
+					<div class="progress-track">
+						<div id="status-progress-fill" class="indeterminate"></div>
+					</div>
+					<div class="progress-meta">
+						<span id="status-stage">Initializing WebGL2 runtime&hellip;</span>
+						<span id="status-bytes"></span>
+					</div>
+				</div>
+
+				<div id="status-notice"></div>
+
+				<div class="boot-footer">
+					<span>Single-Threaded WebGL2 · Click &ldquo;Begin Shift&rdquo; to unlock audio &amp; pointer lock</span>
+					<a class="boot-link" href="./dashboard/" target="_blank" rel="noopener">OSCE Dashboard &rarr;</a>
+				</div>
+			</div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30075096,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const canvas = document.getElementById('canvas');
+	const statusOverlay = document.getElementById('status');
+	const progressWrap = document.getElementById('status-progress-wrap');
+	const progressFill = document.getElementById('status-progress-fill');
+	const statusStage = document.getElementById('status-stage');
+	const statusBytes = document.getElementById('status-bytes');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	// Ensure WebAudio AudioContext resumes cleanly on any user pointer or key gesture.
+	function unlockWebAudioOnGesture() {
+		try {
+			if (window.GodotAudio && window.GodotAudio.ctx && window.GodotAudio.ctx.state === 'suspended') {
+				window.GodotAudio.ctx.resume().catch(function () {});
+			}
+		} catch (_e) {}
+	}
+	window.addEventListener('pointerdown', unlockWebAudioOnGesture, { passive: true });
+	window.addEventListener('keydown', unlockWebAudioOnGesture, { passive: true });
+
+	function isIOSOrIPad() {
+		try {
+			const ua = navigator.userAgent || '';
+			return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+		} catch (_e) {
+			return false;
+		}
+	}
+
+	// Wrap canvas.requestPointerLock so Chrome 115+ Promise rejections never surface as uncaught console errors,
+	// and iPadOS/iOS devices never attempt unsupported pointer lock.
+	if (canvas && typeof canvas.requestPointerLock === 'function') {
+		const origRequestPointerLock = canvas.requestPointerLock.bind(canvas);
+		canvas.requestPointerLock = function () {
+			if (isIOSOrIPad()) {
+				return undefined;
+			}
+			try {
+				const res = origRequestPointerLock.apply(canvas, arguments);
+				if (res && typeof res.catch === 'function') {
+					return res.catch(function () {});
+				}
+				return res;
+			} catch (_e) {
+				return undefined;
+			}
+		};
+	}
+
+	function requestCanvasPointerLock() {
+		if (!canvas || isIOSOrIPad() || typeof canvas.requestPointerLock !== 'function') {
+			return;
+		}
+		if (document.pointerLockElement === canvas) {
+			return;
+		}
+		try {
+			const res = canvas.requestPointerLock();
+			if (res && typeof res.catch === 'function') {
+				res.catch(function () {});
+			}
+		} catch (_e) {}
+	}
+
+	// Synchronously engage pointer lock on trusted canvas mousedown when gameplay requests it,
+	// and keep canvas focused cleanly on pointer/key interaction.
+	canvas.addEventListener('mousedown', function (evt) {
+		try { canvas.focus(); } catch (_e) {}
+		if (evt.button === 0 && window.__wardWantPointerLock && !document.pointerLockElement) {
+			requestCanvasPointerLock();
+		}
+	});
+	canvas.addEventListener('pointerdown', function () {
+		try { canvas.focus(); } catch (_e) {}
+	}, { passive: true });
+	canvas.addEventListener('keydown', function () {
+		if (document.activeElement !== canvas) {
+			try { canvas.focus(); } catch (_e) {}
+		}
+	}, { passive: true });
+
+	// Keep canvas focused when pointer lock exits cleanly.
+	document.addEventListener('pointerlockchange', function () {
+		if (document.pointerLockElement === canvas) {
+			unlockWebAudioOnGesture();
+		} else {
+			try { canvas.focus(); } catch (_e) {}
+		}
+	});
+
+	function formatMiB(bytes) {
+		return (bytes / (1024 * 1024)).toFixed(1) + ' MiB';
+	}
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			initializing = false;
+			statusOverlay.classList.add('fade-out');
+			setTimeout(function () {
+				if (statusOverlay.parentNode) {
+					statusOverlay.parentNode.removeChild(statusOverlay);
+				}
+			}, 360);
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		progressWrap.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach(function (line, idx) {
+			statusNotice.appendChild(document.createTextNode(line));
+			if (idx < lines.length - 1) {
+				statusNotice.appendChild(document.createElement('br'));
+			}
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown WebGL2 error occurred while starting the simulation.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		const missingMsg = 'WebGL2 Browser Requirement Error\nMissing features required to run the Ward V3 simulator:\n';
+		displayFailureNotice(missingMsg + missing.join('\n'));
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					progressFill.classList.remove('indeterminate');
+					progressFill.style.width = pct + '%';
+					statusStage.textContent = pct >= 99 ? 'Starting Outpatient Clinic scene…' : 'Downloading clinical assets…';
+					statusBytes.textContent = formatMiB(current) + ' / ' + formatMiB(total) + ' (' + pct + '%)';
+				} else {
+					progressFill.classList.add('indeterminate');
+					statusStage.textContent = 'Initializing WebGL2 engine…';
+					statusBytes.textContent = '';
+				}
+			},
+		}).then(function () {
+			setStatusMode('hidden');
+			try { canvas.focus(); } catch (_e) {}
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
